@@ -15,6 +15,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -54,6 +55,7 @@ export const SlotMachineViewer = ({ streams, onBack }: SlotMachineViewerProps) =
   const [winResult, setWinResult] = useState<WinResult | null>(null);
   const [showPayDialog, setShowPayDialog] = useState(false);
   const [totalWinnings, setTotalWinnings] = useState(0);
+  const [customAmount, setCustomAmount] = useState(10);
   const { isConnected } = useAccount();
   const { toast } = useToast();
 
@@ -441,32 +443,84 @@ export const SlotMachineViewer = ({ streams, onBack }: SlotMachineViewerProps) =
 
       {/* Add Funds Dialog */}
       <Dialog open={showPayDialog} onOpenChange={setShowPayDialog}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-md max-h-[85vh] flex flex-col">
+          <DialogHeader className="flex-shrink-0">
             <DialogTitle>Add Funds to Play</DialogTitle>
             <DialogDescription>
               Purchase credits to continue playing the slot machine
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
-            {[10, 25, 50, 100].map(amount => (
+          <div className="flex-1 overflow-y-auto space-y-4 py-4">
+            {/* Custom Amount Input */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Custom Amount (USD)</label>
+              <input
+                type="number"
+                value={customAmount}
+                onChange={(e) => setCustomAmount(Math.max(1, Number(e.target.value)))}
+                min="1"
+                className="w-full px-3 py-2 border rounded-lg bg-background"
+                placeholder="Enter custom amount"
+              />
               <BasePay
-                key={amount}
-                amount={amount}
+                amount={customAmount}
                 onSuccess={() => {
-                  setBalance(prev => prev + amount);
+                  setBalance(prev => prev + customAmount);
                   setShowPayDialog(false);
                   toast({
-                    title: "Funds added!",
-                    description: `Added $${amount} to your balance`
+                    title: "Funds added! 💰",
+                    description: `Added $${customAmount} to your balance`
                   });
                 }}
               >
-                Add ${amount}
+                Add ${customAmount}
               </BasePay>
-            ))}
+            </div>
+
+            {/* Divider */}
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or choose quick amount
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Amount Options */}
+            <div className="space-y-3">
+              {[10, 25, 50, 100].map(amount => (
+                <BasePay
+                  key={amount}
+                  amount={amount}
+                  onSuccess={() => {
+                    setBalance(prev => prev + amount);
+                    setShowPayDialog(false);
+                    toast({
+                      title: "Funds added! 💰",
+                      description: `Added $${amount} to your balance`
+                    });
+                  }}
+                >
+                  Add ${amount}
+                </BasePay>
+              ))}
+            </div>
           </div>
+
+          <DialogFooter className="flex-shrink-0">
+            <Button
+              variant="outline"
+              onClick={() => setShowPayDialog(false)}
+              className="w-full"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

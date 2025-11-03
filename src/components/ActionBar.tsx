@@ -3,7 +3,9 @@ import { TrendingUp, ShoppingCart, Wallet, DollarSign, X, Coins } from "lucide-r
 import { useState } from "react";
 import { BasePay } from "./BasePay";
 import { TokenCreationModal } from "./TokenCreationModal";
+import { ConnectWallet } from "./ConnectWallet";
 import { useAccount } from "wagmi";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Dialog,
   DialogContent,
@@ -22,7 +24,34 @@ export const ActionBar = ({ tokenSymbol, tokenPrice }: ActionBarProps) => {
   const [betAmount, setBetAmount] = useState(10);
   const [buyAmount, setBuyAmount] = useState(100);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [betDialogOpen, setBetDialogOpen] = useState(false);
+  const [buyDialogOpen, setBuyDialogOpen] = useState(false);
   const { isConnected } = useAccount();
+  const { toast } = useToast();
+
+  const handleBetClick = () => {
+    if (!isConnected) {
+      toast({
+        title: "Wallet Not Connected",
+        description: "Please connect your wallet to place bets",
+        variant: "destructive",
+      });
+      return;
+    }
+    setBetDialogOpen(true);
+  };
+
+  const handleBuyClick = () => {
+    if (!isConnected) {
+      toast({
+        title: "Wallet Not Connected",
+        description: "Please connect your wallet to buy tokens",
+        variant: "destructive",
+      });
+      return;
+    }
+    setBuyDialogOpen(true);
+  };
 
   return (
     <>
@@ -30,7 +59,7 @@ export const ActionBar = ({ tokenSymbol, tokenPrice }: ActionBarProps) => {
       {!isExpanded && (
         <button
           onClick={() => setIsExpanded(true)}
-          className="fixed bottom-2 right-1/4 translate-x-1/2 sm:bottom-24 sm:right-4 sm:left-auto sm:translate-x-0 z-35 w-12 h-12 sm:w-10 sm:h-10 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 shadow-lg hover:scale-105 transition-all duration-300 flex items-center justify-center group"
+          className="fixed bottom-2 right-1/4 translate-x-1/2 sm:bottom-24 sm:right-4 sm:left-auto sm:translate-x-0 z-50 w-12 h-12 sm:w-10 sm:h-10 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 shadow-lg hover:scale-105 transition-all duration-300 flex items-center justify-center group cursor-pointer"
           aria-label="Open trading panel"
           title="Trading Panel"
         >
@@ -41,7 +70,7 @@ export const ActionBar = ({ tokenSymbol, tokenPrice }: ActionBarProps) => {
 
       {/* Expanded Panel - Professional layout with proper spacing */}
       {isExpanded && (
-        <div className="fixed inset-x-0 bottom-0 z-45 bg-black/95 backdrop-blur-xl border-t border-white/10 p-3 sm:p-4 md:p-6 max-h-[70vh] overflow-y-auto">
+        <div className="fixed inset-x-0 bottom-0 z-50 bg-black/95 backdrop-blur-xl border-t border-white/10 p-3 sm:p-4 md:p-6 max-h-[70vh] overflow-y-auto">
           {/* Header - Clean and professional */}
           <div className="flex items-center justify-between mb-4 sm:mb-6">
             <h3 className="text-lg sm:text-xl font-bold text-white">Trading Panel</h3>
@@ -105,13 +134,28 @@ export const ActionBar = ({ tokenSymbol, tokenPrice }: ActionBarProps) => {
             </div>
           </div>
 
-          {/* Connect Wallet Status - Professional styling */}
-          <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 border border-blue-500/20">
-            <div className="flex items-center gap-3">
-              <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-              <span className="text-white text-sm">Connect wallet to start trading</span>
+          {/* Wallet Connection - Professional styling */}
+          {!isConnected ? (
+            <div className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 border border-blue-500/20">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+                  <span className="text-white text-sm">Connect wallet to start trading</span>
+                </div>
+                <ConnectWallet />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-gradient-to-r from-green-900/30 to-emerald-900/30 rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 border border-green-500/20">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
+                  <span className="text-white text-sm">Wallet connected - Ready to trade</span>
+                </div>
+                <ConnectWallet />
+              </div>
+            </div>
+          )}
 
           {/* Action Buttons - Improved spacing and layout */}
           <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
@@ -127,67 +171,109 @@ export const ActionBar = ({ tokenSymbol, tokenPrice }: ActionBarProps) => {
             
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {/* Bet Button */}
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button className="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white font-semibold py-3 sm:py-4 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg text-sm">
-                    <TrendingUp className="w-4 h-4 mr-2" />
-                    Bet Now
-                  </Button>
-                </DialogTrigger>
+              <Dialog open={betDialogOpen} onOpenChange={setBetDialogOpen}>
+                <Button 
+                  onClick={handleBetClick}
+                  className="w-full bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white font-semibold py-3 sm:py-4 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg text-sm"
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Bet Now
+                </Button>
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
                     <DialogTitle>Place Your Bet</DialogTitle>
+                    <DialogDescription>
+                      Bet on {tokenSymbol} token to win rewards
+                    </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-sm font-medium">Bet Amount</label>
+                      <label className="text-sm font-medium">Bet Amount (USD)</label>
                       <input
                         type="number"
                         value={betAmount}
                         onChange={(e) => setBetAmount(Number(e.target.value))}
-                        className="w-full mt-1 px-3 py-2 border rounded-lg"
+                        min="1"
+                        className="w-full mt-1 px-3 py-2 border rounded-lg bg-background"
                         placeholder="Enter amount"
                       />
                     </div>
                     <BasePay
                       amount={betAmount}
                       currency="USD"
-                      onSuccess={() => console.log('Bet placed successfully')}
-                      onError={(error) => console.error('Bet failed:', error)}
-                    />
+                      onSuccess={() => {
+                        toast({
+                          title: "Bet Placed Successfully! 🎯",
+                          description: `You placed a $${betAmount} bet on ${tokenSymbol}`,
+                        });
+                        setBetDialogOpen(false);
+                      }}
+                      onError={(error) => {
+                        toast({
+                          title: "Bet Failed",
+                          description: error?.message || "Failed to place bet. Please try again.",
+                          variant: "destructive",
+                        });
+                      }}
+                    >
+                      Place ${betAmount} Bet
+                    </BasePay>
                   </div>
                 </DialogContent>
               </Dialog>
 
             {/* Buy Button */}
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 sm:py-4 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg text-sm">
-                  <ShoppingCart className="w-4 h-4 mr-2" />
-                  Buy Tokens
-                </Button>
-              </DialogTrigger>
+            <Dialog open={buyDialogOpen} onOpenChange={setBuyDialogOpen}>
+              <Button 
+                onClick={handleBuyClick}
+                className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-3 sm:py-4 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg text-sm"
+              >
+                <ShoppingCart className="w-4 h-4 mr-2" />
+                Buy Tokens
+              </Button>
               <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Buy Tokens</DialogTitle>
+                  <DialogTitle>Buy {tokenSymbol} Tokens</DialogTitle>
+                  <DialogDescription>
+                    Purchase tokens at ${tokenPrice.toFixed(4)} per token
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm font-medium">Buy Amount</label>
+                    <label className="text-sm font-medium">Purchase Amount (USD)</label>
                     <input
                       type="number"
                       value={buyAmount}
                       onChange={(e) => setBuyAmount(Number(e.target.value))}
-                      className="w-full mt-1 px-3 py-2 border rounded-lg"
+                      min="1"
+                      className="w-full mt-1 px-3 py-2 border rounded-lg bg-background"
                       placeholder="Enter amount"
                     />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      You will receive ~{(buyAmount / tokenPrice).toFixed(2)} {tokenSymbol} tokens
+                    </p>
                   </div>
                   <BasePay
                     amount={buyAmount}
                     currency="USD"
-                    onSuccess={() => console.log('Purchase successful')}
-                    onError={(error) => console.error('Purchase failed:', error)}
-                  />
+                    onSuccess={() => {
+                      const tokensReceived = (buyAmount / tokenPrice).toFixed(2);
+                      toast({
+                        title: "Purchase Successful! 🎉",
+                        description: `You bought ${tokensReceived} ${tokenSymbol} tokens for $${buyAmount}`,
+                      });
+                      setBuyDialogOpen(false);
+                    }}
+                    onError={(error) => {
+                      toast({
+                        title: "Purchase Failed",
+                        description: error?.message || "Failed to buy tokens. Please try again.",
+                        variant: "destructive",
+                      });
+                    }}
+                  >
+                    Buy ${buyAmount} Worth
+                  </BasePay>
                 </div>
               </DialogContent>
             </Dialog>
